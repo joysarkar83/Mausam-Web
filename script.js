@@ -15,10 +15,9 @@ const maxTemp = document.querySelector('#maxTemp');
 const minTemp = document.querySelector('#minTemp');
 const cityTime = document.querySelector('#cityTime');
 
-const API_KEY = (typeof CONFIG !== 'undefined' && CONFIG.API_KEY) ? CONFIG.API_KEY : '';
-const URL1 = `https://api.openweathermap.org/data/2.5/weather?units=metric&appid=${API_KEY}&q=`;
-const URL2 = `https://api.openweathermap.org/data/2.5/forecast?units=metric&appid=${API_KEY}&q=`;
-const GEO_URL = `https://api.openweathermap.org/geo/1.0/direct?limit=5&appid=${API_KEY}&q=`;
+const URL1 = `/api/weather?type=weather&q=`;
+const URL2 = `/api/weather?type=forecast&q=`;
+const GEO_URL = `/api/weather?type=geo&q=`;
 
 async function fetchWeatherJson(url) {
     const response = await fetch(url);
@@ -226,21 +225,12 @@ async function main(city = defaultCity) {
         searchBarError();
         return;
     }
-    if (!API_KEY) {
-        console.error("Missing OpenWeatherMap API key. Copy config.example.js to config.js and add your key.");
-        searchBarError();
-        return;
-    }
     const encodedCity = encodeURIComponent(trimmedCity);
     getLiveData(URL1 + encodedCity);
     getFutureData(URL2 + encodedCity);
 }
 
 async function initWeather() {
-    if (!API_KEY) {
-        console.error("Missing OpenWeatherMap API key. Copy config.example.js to config.js and add your key.");
-        return;
-    }
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(successCallback, errorCallback);
     } else {
@@ -250,8 +240,8 @@ async function initWeather() {
 }
 
 function fetchWeatherByCoords(lat, lon) {
-    const url1 = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
-    const url2 = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
+    const url1 = `/api/weather?type=weather&lat=${lat}&lon=${lon}`;
+    const url2 = `/api/weather?type=forecast&lat=${lat}&lon=${lon}`;
 
     getLiveData(url1);
     getFutureData(url2);
@@ -340,7 +330,6 @@ function renderSuggestions(places) {
 }
 
 async function fetchLocationSuggestions(query) {
-    if (!API_KEY) return;
     if (geoAbortController) {
         geoAbortController.abort();
     }

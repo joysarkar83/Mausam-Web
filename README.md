@@ -9,7 +9,8 @@ The project is built using **vanilla HTML, CSS, and JavaScript**, focusing on AP
 
 ## 🚀 Features
 
-- Search weather details by **city name**
+- Search weather details by **city name** with live **location recommendations**
+- Automatic **geolocation** detection on load (with fallback)
 - Displays:
   - Temperature
   - Weather condition (Dynamic Background)
@@ -55,11 +56,13 @@ The project is built using **vanilla HTML, CSS, and JavaScript**, focusing on AP
 
 ```
 Mausam-Web/
+├── api/
+│   └── weather.js
+├── Resources/
 ├── index.html
 ├── style.css
 ├── script.js
-├── config.example.js
-└── Resources/
+└── .env.example
 ```
 ---
 
@@ -69,6 +72,20 @@ Mausam-Web/
 git clone https://github.com/joysarkar83/Mausam-Web.git
 ```
 2. Generate your own API key from: https://openweathermap.org/api
-3. Copy `config.example.js` to `config.js` and add your API key
-4. Open index.html in your browser
-5. Enter a city name or grant location access and view weather details
+3. Copy `.env.example` to `.env.local` and add your API key:
+```
+OPENWEATHER_API_KEY=your_openweathermap_api_key
+```
+4. Start the local dev server with Vercel CLI (so the `/api/weather` proxy runs):
+```
+npx vercel dev
+```
+5. Open the local URL shown in your terminal, then enter a city name or grant location access.
+
+---
+
+## ☁️ Deploying on Vercel
+1. Push your repository to GitHub (`.env.local` is gitignored).
+2. Import the project on [Vercel](https://vercel.com).
+3. In **Project Settings → Environment Variables**, add `OPENWEATHER_API_KEY` with your OpenWeatherMap API key.
+4. Deploy — the serverless function in `api/weather.js` keeps your API key hidden on the server.
