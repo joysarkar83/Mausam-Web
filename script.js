@@ -1,6 +1,8 @@
 const bg = document.querySelector('.bg');
-const searchbtn = document.querySelector('#searchbtn');
+const searchForm = document.querySelector('#searchForm');
+const searchWrapper = document.querySelector('.search-wrapper');
 const searchbox = document.querySelector('#searchbox');
+const suggestionsList = document.querySelector('#suggestions');
 
 const currTemp = document.querySelector('#currTemp');
 const tempDesc = document.querySelector('#tempDesc');
@@ -13,57 +15,69 @@ const maxTemp = document.querySelector('#maxTemp');
 const minTemp = document.querySelector('#minTemp');
 const cityTime = document.querySelector('#cityTime');
 
-const API_KEY = "50a08e64e3d25eee4a6c42ce2747606b";
+const API_KEY = (typeof CONFIG !== 'undefined' && CONFIG.API_KEY) ? CONFIG.API_KEY : '';
 const URL1 = `https://api.openweathermap.org/data/2.5/weather?units=metric&appid=${API_KEY}&q=`;
 const URL2 = `https://api.openweathermap.org/data/2.5/forecast?units=metric&appid=${API_KEY}&q=`;
+const GEO_URL = `https://api.openweathermap.org/geo/1.0/direct?limit=5&appid=${API_KEY}&q=`;
 
-async function getLiveData(url1){
-    try{
-        const rawData = await fetch(url1);
-        const data = await rawData.json();
-        triggerLiveChanges(data);
+async function fetchWeatherJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Weather API error: ${response.status}`);
     }
-    catch(err){
+    return response.json();
+}
+
+async function getLiveData(url1) {
+    try {
+        const data = await fetchWeatherJson(url1);
+        triggerLiveChanges(data);
+    } catch (err) {
         console.error("Unable to fetch live data!", err);
         searchBarError();
     }
 }
 
-async function getFutureData(url2){
-    try{
-        const rawData = await fetch(url2);
-        const data = await rawData.json();
+async function getFutureData(url2) {
+    try {
+        const data = await fetchWeatherJson(url2);
         triggerFutureChanges(data);
-    }
-    catch(err){
+    } catch (err) {
         console.error("Unable to fetch future data!", err);
         searchBarError();
     }
 }
 
+const getWeatherAssetName = (code) => {
+    const num = Number(code);
+    if (!num) return null;
+    if (num === 800) return 'clear';
+    if (num >= 200 && num <= 299) return 'thunderstorm';
+    if (num >= 300 && num <= 599) return 'rain';
+    if (num >= 600 && num <= 699) return 'snow';
+    if (num >= 700 && num <= 799) return 'fog';
+    if (num >= 801 && num <= 899) return 'cloud';
+    return null;
+};
+
 const changeBG = (val) => {
-    val = Number(val);
-    if(val == 800){
-        bg.setAttribute('src', '/Resources/Videos/clear.mp4');
-    }
-    else if(val>=200 && val<=299) {
-        bg.setAttribute('src', '/Resources/Videos/thunderstorm.mp4');
-    }
-    else if(val>=300 && val<=599) {
-        bg.setAttribute('src', '/Resources/Videos/rain.mp4');
-    }
-    else if(val>=600 && val<=699) {
-        bg.setAttribute('src', '/Resources/Videos/snow.mp4');
-    }
-    else if(val>=700 && val<=799) {
-        bg.setAttribute('src', '/Resources/Videos/fog.mp4');
-    }
-    else if(val>=801 && val<=899) {
-        bg.setAttribute('src', '/Resources/Videos/cloud.mp4');
+    const asset = getWeatherAssetName(val);
+    if (asset) {
+        bg.setAttribute('src', `Resources/Videos/${asset}.mp4`);
     }
 };
+
+const changeIMG = (code, elem) => {
+    const asset = getWeatherAssetName(code);
+    if (asset) {
+        elem.setAttribute('src', `Resources/SVGs/${asset}.png`);
+    } else {
+        elem.removeAttribute('src');
+    }
+};
+
 const changeTemp = (val) => currTemp.innerText = Math.round(val) + "°C";
-const changeTempDesc = (val) => tempDesc.innerText = val[0].toUpperCase() + val.slice(1);
+const changeTempDesc = (val) => tempDesc.innerText = val ? val[0].toUpperCase() + val.slice(1) : "";
 const changeLocation = (val1, val2) => place.innerText = `${val1}, ${val2}`;
 const changeFeelsLike = (val) => feelsLike.innerText = val + "°C";
 const changePressure = (val) => pressure.innerText = val + ' hPa';
@@ -79,56 +93,51 @@ const changeCityTime = (unixUTC, timezoneOffset) => {
 };
 
 const changeHour = (hours) => {
-    for(let i=0; i<5; i++){
-        document.querySelector(`#hour${i+1}`).innerText = hours[i];
+    for (let i = 0; i < 5; i++) {
+        document.querySelector(`#hour${i + 1}`).innerText = hours[i] ?? "--";
     }
 };
 const changeHourlyTemp = (hourlyTemp) => {
-    for(let i=0; i<5; i++){
-        document.querySelector(`#h${i+1}`).innerText = hourlyTemp[i] + "°C";
+    for (let i = 0; i < 5; i++) {
+        const temp = hourlyTemp[i];
+        document.querySelector(`#h${i + 1}`).innerText = (temp !== null && temp !== undefined) ? `${temp}°C` : "--";
     }
 };
 const changeHourlyImg = (hourlyTempCodes) => {
-    for(let i=0; i<5; i++){
-        changeIMG(hourlyTempCodes[i], document.querySelector(`#h-img${i+1}`));
+    for (let i = 0; i < 5; i++) {
+        changeIMG(hourlyTempCodes[i], document.querySelector(`#h-img${i + 1}`));
     }
 };
 const changeDate = (dates) => {
-    for(let i=0; i<5; i++){
-        document.querySelector(`#date${i+1}`).innerText = dates[i];
+    for (let i = 0; i < 5; i++) {
+        document.querySelector(`#date${i + 1}`).innerText = dates[i] ?? "--";
     }
 };
 const changeDailyTemp = (dailyTemp) => {
-    for(let i=0; i<5; i++){
-        document.querySelector(`#d${i+1}`).innerText = dailyTemp[i] + "°C";
+    for (let i = 0; i < 5; i++) {
+        const temp = dailyTemp[i];
+        document.querySelector(`#d${i + 1}`).innerText = (temp !== null && temp !== undefined) ? `${temp}°C` : "--";
     }
 };
 const changeDailyImg = (dailyTempCodes) => {
-    for(let i=0; i<5; i++){
-        changeIMG(dailyTempCodes[i], document.querySelector(`#d-img${i+1}`));
+    for (let i = 0; i < 5; i++) {
+        changeIMG(dailyTempCodes[i], document.querySelector(`#d-img${i + 1}`));
     }
 };
 
-const changeIMG = (code, elem) => {
-    code = Number(code);
-    if(code == 800){
-        elem.setAttribute('src', '/Resources/SVGs/clear.png');
+const getDominantCode = (codes) => {
+    const counts = new Map();
+    let bestCode = null;
+    let bestCount = 0;
+    for (const code of codes) {
+        const nextCount = (counts.get(code) || 0) + 1;
+        counts.set(code, nextCount);
+        if (nextCount > bestCount) {
+            bestCount = nextCount;
+            bestCode = code;
+        }
     }
-    else if(code>=200 && code<=299) {
-        elem.setAttribute('src', '/Resources/SVGs/thunderstorm.png');
-    }
-    else if(code>=300 && code<=599) {
-        elem.setAttribute('src', '/Resources/SVGs/rain.png');
-    }
-    else if(code>=600 && code<=699) {
-        elem.setAttribute('src', '/Resources/SVGs/snow.png');
-    }
-    else if(code>=700 && code<=799) {
-        elem.setAttribute('src', '/Resources/SVGs/fog.png');
-    }
-    else if(code>=801 && code<=899) {
-        elem.setAttribute('src', '/Resources/SVGs/cloud.png');
-    }
+    return bestCode;
 };
 
 const triggerLiveChanges = (liveData) => {
@@ -170,37 +179,29 @@ const triggerFutureChanges = (futureData) => {
 
     // ---------- DAILY FORECAST ----------
     const dailyAggregates = {};
-    const daysToShow = 5;
-    const targetDates = [];
+    const todayKey = new Date(cityCurrentTime * 1000).toISOString().slice(0, 10);
 
-    for (let d = 1; d <= daysToShow; d++) {
-        const date = new Date(Date.now() + d * 86400000);
-        const cityDate = new Date(date.getTime() + timezoneOffset * 1000);
-        const dateKey = cityDate.toISOString().slice(0, 10);
-        targetDates.push(dateKey);
-        dailyAggregates[dateKey] = { sum: 0, count: 0, codes: [] };
-    }
-
-    for (let forecastItem of futureData.list) {
+    for (const forecastItem of futureData.list) {
         const forecastDate = new Date((forecastItem.dt + timezoneOffset) * 1000).toISOString().slice(0, 10);
-        if (dailyAggregates[forecastDate]) {
-            dailyAggregates[forecastDate].sum += forecastItem.main.temp;
-            dailyAggregates[forecastDate].count++;
-            dailyAggregates[forecastDate].codes.push(forecastItem.weather[0].id);
+        if (!dailyAggregates[forecastDate]) {
+            dailyAggregates[forecastDate] = { sum: 0, count: 0, codes: [] };
         }
+        dailyAggregates[forecastDate].sum += forecastItem.main.temp;
+        dailyAggregates[forecastDate].count++;
+        dailyAggregates[forecastDate].codes.push(forecastItem.weather[0].id);
     }
+
+    const allDates = Object.keys(dailyAggregates).sort();
+    const futureDates = allDates.filter(dateKey => dateKey > todayKey);
+    const targetDates = (futureDates.length >= 5 ? futureDates : allDates).slice(0, 5);
 
     const dailyAvgTemps = [], formattedDates = [], dailyTempCodes = [];
     targetDates.forEach(dateKey => {
         const aggregate = dailyAggregates[dateKey];
-        if (aggregate.count > 0) {
+        if (aggregate && aggregate.count > 0) {
             const avg = parseFloat((aggregate.sum / aggregate.count).toFixed(2));
             dailyAvgTemps.push(avg);
-            const codes = aggregate.codes;
-            const dominantCode = codes.sort((a, b) =>
-                codes.filter(v => v === a).length - codes.filter(v => v === b).length
-            ).pop();
-            dailyTempCodes.push(dominantCode);
+            dailyTempCodes.push(getDominantCode(aggregate.codes));
         } else {
             dailyAvgTemps.push(null);
             dailyTempCodes.push(null);
@@ -219,14 +220,27 @@ const searchBarError = () => {
 };
 
 const defaultCity = "Kolkata";
-async function main(city = defaultCity){
-    const url1 = URL1 + city.trim();
-    const url2 = URL2 + city.trim();
-    getLiveData(url1);
-    getFutureData(url2);
+async function main(city = defaultCity) {
+    const trimmedCity = city.trim();
+    if (!trimmedCity) {
+        searchBarError();
+        return;
+    }
+    if (!API_KEY) {
+        console.error("Missing OpenWeatherMap API key. Copy config.example.js to config.js and add your key.");
+        searchBarError();
+        return;
+    }
+    const encodedCity = encodeURIComponent(trimmedCity);
+    getLiveData(URL1 + encodedCity);
+    getFutureData(URL2 + encodedCity);
 }
 
-async function initWeather(){
+async function initWeather() {
+    if (!API_KEY) {
+        console.error("Missing OpenWeatherMap API key. Copy config.example.js to config.js and add your key.");
+        return;
+    }
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(successCallback, errorCallback);
     } else {
@@ -235,15 +249,16 @@ async function initWeather(){
     }
 }
 
-async function successCallback(position) {
-    const lat = position.coords.latitude;
-    const lon = position.coords.longitude;
-
+function fetchWeatherByCoords(lat, lon) {
     const url1 = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
     const url2 = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
-    
+
     getLiveData(url1);
     getFutureData(url2);
+}
+
+async function successCallback(position) {
+    fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
 }
 
 function errorCallback(error) {
@@ -251,10 +266,152 @@ function errorCallback(error) {
     main(defaultCity);
 }
 
-searchbtn.addEventListener('click', () => main(searchbox.value));
-document.addEventListener('keypress', (event) => {
-    if((event.key === 'Enter') && (searchbox.value.trim() !== "")){
-        main(searchbox.value);
+// ---------- LOCATION RECOMMENDATIONS ----------
+let currentSuggestions = [];
+let activeSuggestionIndex = -1;
+let geoDebounceTimer = null;
+let geoAbortController = null;
+
+function hideSuggestions() {
+    currentSuggestions = [];
+    activeSuggestionIndex = -1;
+    suggestionsList.innerHTML = '';
+    suggestionsList.hidden = true;
+    searchbox.setAttribute('aria-expanded', 'false');
+}
+
+function formatLocationLabel(placeItem) {
+    return [placeItem.name, placeItem.state, placeItem.country].filter(Boolean).join(', ');
+}
+
+function selectSuggestion(index) {
+    const chosen = currentSuggestions[index];
+    if (!chosen) return;
+    searchbox.value = formatLocationLabel(chosen);
+    hideSuggestions();
+    fetchWeatherByCoords(chosen.lat, chosen.lon);
+}
+
+function updateActiveSuggestion() {
+    const items = suggestionsList.querySelectorAll('.suggestion-item');
+    items.forEach((item, idx) => {
+        const isActive = idx === activeSuggestionIndex;
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-selected', String(isActive));
+    });
+}
+
+function renderSuggestions(places) {
+    suggestionsList.innerHTML = '';
+    currentSuggestions = places;
+    activeSuggestionIndex = -1;
+
+    if (places.length === 0) {
+        hideSuggestions();
+        return;
     }
+
+    places.forEach((placeItem, index) => {
+        const li = document.createElement('li');
+        li.className = 'suggestion-item';
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = placeItem.name;
+
+        const subSpan = document.createElement('span');
+        subSpan.className = 'suggestion-sub';
+        subSpan.textContent = [placeItem.state, placeItem.country].filter(Boolean).join(', ');
+
+        li.appendChild(nameSpan);
+        li.appendChild(subSpan);
+
+        li.addEventListener('mousedown', (event) => {
+            event.preventDefault();
+            selectSuggestion(index);
+        });
+
+        suggestionsList.appendChild(li);
+    });
+
+    suggestionsList.hidden = false;
+    searchbox.setAttribute('aria-expanded', 'true');
+}
+
+async function fetchLocationSuggestions(query) {
+    if (!API_KEY) return;
+    if (geoAbortController) {
+        geoAbortController.abort();
+    }
+    geoAbortController = new AbortController();
+
+    try {
+        const response = await fetch(GEO_URL + encodeURIComponent(query), {
+            signal: geoAbortController.signal
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+
+        const seen = new Set();
+        const unique = data.filter((item) => {
+            const key = `${item.name}|${item.state || ''}|${item.country}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+
+        renderSuggestions(unique);
+    } catch (err) {
+        if (err.name !== 'AbortError') {
+            console.error("Unable to fetch location suggestions!", err);
+        }
+    }
+}
+
+searchbox.addEventListener('input', () => {
+    clearTimeout(geoDebounceTimer);
+    const query = searchbox.value.trim();
+
+    if (query.length < 2) {
+        if (geoAbortController) geoAbortController.abort();
+        hideSuggestions();
+        return;
+    }
+
+    geoDebounceTimer = setTimeout(() => {
+        fetchLocationSuggestions(query);
+    }, 300);
+});
+
+searchbox.addEventListener('keydown', (event) => {
+    if (suggestionsList.hidden || currentSuggestions.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        activeSuggestionIndex = (activeSuggestionIndex + 1) % currentSuggestions.length;
+        updateActiveSuggestion();
+    } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        activeSuggestionIndex = (activeSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+        updateActiveSuggestion();
+    } else if (event.key === 'Enter' && activeSuggestionIndex >= 0) {
+        event.preventDefault();
+        selectSuggestion(activeSuggestionIndex);
+    } else if (event.key === 'Escape') {
+        hideSuggestions();
+    }
+});
+
+document.addEventListener('click', (event) => {
+    if (!searchWrapper.contains(event.target)) {
+        hideSuggestions();
+    }
+});
+
+searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    hideSuggestions();
+    main(searchbox.value);
 });
 window.addEventListener('load', initWeather);

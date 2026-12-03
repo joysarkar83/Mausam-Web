@@ -27,7 +27,7 @@ The project is built using **vanilla HTML, CSS, and JavaScript**, focusing on AP
 
 ## 📸 Screenshot
 ![Homepage Screenshot 1](Resources/Overview/overview1.png)
-![Homepage Screenshot 1](Resources/Overview/overview2.png)
+![Homepage Screenshot 2](Resources/Overview/overview2.png)
 
 ---
 
@@ -58,7 +58,8 @@ Mausam-Web/
 ├── index.html
 ├── style.css
 ├── script.js
-└── assets/
+├── config.example.js
+└── Resources/
 ```
 ---
 
@@ -68,6 +69,6 @@ Mausam-Web/
 git clone https://github.com/joysarkar83/Mausam-Web.git
 ```
 2. Generate your own API key from: https://openweathermap.org/api
-3. Add the API key in script.js
+3. Copy `config.example.js` to `config.js` and add your API key
 4. Open index.html in your browser
 5. Enter a city name or grant location access and view weather details

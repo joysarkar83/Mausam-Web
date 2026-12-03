@@ -1,14 +1,11 @@
 @font-face {
     font-family: "Montserrat";
-    src: url('/Resources/Fonts/Montserrat.ttf');
+    src: url('Resources/Fonts/Montserrat.ttf');
 }
 
 :root{
     --bg: rgba(0, 0, 0, 0.589);
-    --primary: rgba(255, 255, 0, 0.518);
-    --secondary: rgba(255, 0, 0, 0.414);
     --fonts: white;
-    --fonts-conj: black;
 }
 
 *{
@@ -29,31 +26,95 @@ body{
 .bg {
   position: fixed;
   top: 0;
-  right: 0;
-  min-width: 100%;
-  min-height: 100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
 }
 
-nav{
+nav, #searchForm{
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 1rem;
+    width: 100%;
+    position: relative;
+    z-index: 20;
+}
+
+.search-wrapper{
+    position: relative;
+    width: 30rem;
+    margin-left: 1rem;
 }
 
 #searchbox{
     height: 2rem;
-    width: 30rem;
+    width: 100%;
     border-radius: 2rem;
     padding: 1.5rem;
     font-size: 1rem;
     color: var(--fonts);
-    margin-left: 1rem;
+}
+
+.suggestions-list{
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: 100%;
+    list-style: none;
+    border-radius: 1.25rem;
+    padding: 0.45rem;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 0 6px 2px rgba(255, 255, 255, 0.15);
+}
+
+.suggestions-list.glass-card-small{
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.suggestions-list[hidden]{
+    display: none;
+}
+
+.suggestion-item{
+    padding: 0.65rem 1rem;
+    border-radius: 0.7rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    transition: background 0.15s ease;
+}
+
+.suggestion-item:hover,
+.suggestion-item.active{
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.suggestion-sub{
+    font-size: 0.8rem;
+    opacity: 0.75;
+    white-space: nowrap;
 }
 #searchbox:hover{
     border: 1px solid white;
     box-shadow: 0 0 5px 5px #1195dc33;
-    cursor: pointer;
+    cursor: text;
 }
 #searchbox::placeholder{
     color: var(--fonts);
@@ -63,6 +124,8 @@ nav{
     border-radius: 50%;
     height: 50px;
     width: 50px;
+    cursor: pointer;
+    border: none;
 }
 #searchbtn:hover{
     transform: scale(1.05);
@@ -199,7 +262,7 @@ nav{
     gap: 10px;
 }
 
-/* Resposiveness */
+/* Responsiveness */
 @media (max-width: 1100px) {
     .main-left-tab-title p{
         font-size: 0.9rem;
@@ -248,7 +311,7 @@ nav{
     }
 }
 @media (max-width: 600px) {
-    #searchbox{
+    .search-wrapper{
         width: 70%;
     }
     .main-right-small{
@@ -419,4 +482,8 @@ nav{
     box-sizing: border-box;
     background-color: rgba(255, 0, 0, 0.345);
     animation: error 0.7s ease-in-out 0s 1 forwards;
+}
+
+img:not([src]), img[src=""] {
+    visibility: hidden;
 }

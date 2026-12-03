@@ -5,13 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mausam</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="shortcut icon" href="/Resources/SVGs/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="Resources/SVGs/favicon.ico" type="image/x-icon">
 </head>
-<body class="sunny">
-    <video src="" class="bg" autoplay muted loop></video>
+<body>
+    <video class="bg" autoplay muted loop playsinline></video>
     <nav>
-        <input type="text" placeholder="Search a Location" id="searchbox" class="glass-card-small">
-        <button id="searchbtn" class="glass-card-small"><img src="/Resources/SVGs/search.svg"></button>
+        <form id="searchForm">
+            <div class="search-wrapper">
+                <input type="text" placeholder="Search a Location" id="searchbox" class="glass-card-small" aria-label="Search a location" autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+                <ul id="suggestions" class="suggestions-list glass-card-small" role="listbox" hidden></ul>
+            </div>
+            <button type="submit" id="searchbtn" class="glass-card-small" aria-label="Search"><img src="Resources/SVGs/search.svg" alt=""></button>
+        </form>
     </nav>
 
     <div class="main">
@@ -20,7 +25,7 @@
                 <p class="temp" id="currTemp"></p>
                 <p id="tempDesc"></p>
                 <div class="location-window">
-                    <img src="/Resources/SVGs/location.svg">
+                    <img src="Resources/SVGs/location.svg" alt="">
                     <p id="location"></p>
                 </div>
             </div>
@@ -28,7 +33,7 @@
             <div class="main-left-container">
                 <div class="main-left-tabs glass-card-small">
                     <div class="main-left-tab-title">
-                        <img src="/Resources/SVGs/temp.svg">
+                        <img src="Resources/SVGs/temp.svg" alt="">
                         <p>FEELS LIKE</p>
                     </div>
                     <p class="main-left-tab-content" id="feelsLike"></p>
@@ -36,7 +41,7 @@
 
                 <div class="main-left-tabs glass-card-small">
                     <div class="main-left-tab-title">
-                        <img src="/Resources/SVGs/pressure.svg">
+                        <img src="Resources/SVGs/pressure.svg" alt="">
                         <p>PRESSURE</p>
                     </div>
                     <p class="main-left-tab-content" id="pressure"></p>
@@ -44,7 +49,7 @@
                 
                 <div class="main-left-tabs glass-card-small">
                     <div class="main-left-tab-title">
-                        <img src="/Resources/SVGs/wind.svg">
+                        <img src="Resources/SVGs/wind.svg" alt="">
                         <p>WIND</p>
                     </div>
                     <p class="main-left-tab-content" id="wind"></p>
@@ -52,7 +57,7 @@
 
                 <div class="main-left-tabs glass-card-small">
                     <div class="main-left-tab-title">
-                        <img src="/Resources/SVGs/humidity.svg">
+                        <img src="Resources/SVGs/humidity.svg" alt="">
                         <p>HUMIDITY</p>
                     </div>
                     <p class="main-left-tab-content" id="humidity"></p>
@@ -63,66 +68,66 @@
         <div class="main-right">
             <div class="main-right-large glass-card-large">
                 <div class="main-left-tab-title main-right-tab-title">
-                    <img src="/Resources/SVGs/time.svg">
+                    <img src="Resources/SVGs/time.svg" alt="">
                     <p>HOURLY FORECAST</p>
                 </div>
                 <div class="main-right-large-content">
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="hour1"></p>
-                        <img src="" class="h-img" id="h-img1">
+                        <img class="h-img" id="h-img1" alt="Hourly weather icon">
                         <p class="temp-forecast" id="h1"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="hour2"></p>
-                        <img src="" class="h-img" id="h-img2">
+                        <img class="h-img" id="h-img2" alt="Hourly weather icon">
                         <p class="temp-forecast" id="h2"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="hour3"></p>
-                        <img src="" class="h-img" id="h-img3">
+                        <img class="h-img" id="h-img3" alt="Hourly weather icon">
                         <p class="temp-forecast" id="h3"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="hour4"></p>
-                        <img src="" class="h-img" id="h-img4">
+                        <img class="h-img" id="h-img4" alt="Hourly weather icon">
                         <p class="temp-forecast" id="h4"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="hour5"></p>
-                        <img src="" class="h-img" id="h-img5">
+                        <img class="h-img" id="h-img5" alt="Hourly weather icon">
                         <p class="temp-forecast" id="h5"></p>
                     </div>
                 </div>
             </div>
             <div class="main-right-large glass-card-large">
                 <div class="main-left-tab-title main-right-tab-title">
-                    <img src="/Resources/SVGs/calendar.svg">
+                    <img src="Resources/SVGs/calendar.svg" alt="">
                     <p>5-DAYS FORECAST</p>
                 </div>
                 <div class="main-right-large-content">
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="date1"></p>
-                        <img src="" class="d-img" id="d-img1">
+                        <img class="d-img" id="d-img1" alt="Daily weather icon">
                         <p class="temp-forecast" id="d1"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="date2"></p>
-                        <img src="" class="d-img" id="d-img2">
+                        <img class="d-img" id="d-img2" alt="Daily weather icon">
                         <p class="temp-forecast" id="d2"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="date3"></p>
-                        <img src="" class="d-img" id="d-img3">
+                        <img class="d-img" id="d-img3" alt="Daily weather icon">
                         <p class="temp-forecast" id="d3"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="date4"></p>
-                        <img src="" class="d-img" id="d-img4">
+                        <img class="d-img" id="d-img4" alt="Daily weather icon">
                         <p class="temp-forecast" id="d4"></p>
                     </div>
                     <div class="main-right-large-tab glass-card-small">
                         <p class="date-or-time" id="date5"></p>
-                        <img src="" class="d-img" id="d-img5">
+                        <img class="d-img" id="d-img5" alt="Daily weather icon">
                         <p class="temp-forecast" id="d5"></p>
                     </div>
                 </div>
@@ -131,21 +136,21 @@
             <div class="main-right-smalls">
                 <div class="main-right-small glass-card-large">
                     <div class="main-left-tab-title main-right-tab-title">
-                        <img src="/Resources/SVGs/temp-max.svg">
+                        <img src="Resources/SVGs/temp-max.svg" alt="">
                         <p>MAX TEMP</p>
                     </div>
                     <p class="main-left-tab-content" id="maxTemp"></p>
                 </div>
                 <div class="main-right-small glass-card-large">
                     <div class="main-left-tab-title main-right-tab-title">
-                        <img src="/Resources/SVGs/temp_min.svg">
+                        <img src="Resources/SVGs/temp_min.svg" alt="">
                         <p>MIN TEMP</p>
                     </div>
                     <p class="main-left-tab-content" id="minTemp"></p>
                 </div>
                 <div class="main-right-small glass-card-large">
                     <div class="main-left-tab-title main-right-tab-title">
-                        <img src="/Resources/SVGs/time.svg">
+                        <img src="Resources/SVGs/time.svg" alt="">
                         <p>LOCAL TIME</p>
                     </div>
                     <p class="main-left-tab-content" id="cityTime"></p>
